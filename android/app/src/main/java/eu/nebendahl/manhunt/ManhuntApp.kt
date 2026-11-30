@@ -9,6 +9,8 @@ class ManhuntApp : Application() {
         super.onCreate()
         AppSettings.init(this)
         GameRepository.init(this)
+        // Reste der früheren eingebauten Update-Funktion (heruntergeladene APKs) entfernen
+        File(cacheDir, "updates").deleteRecursively()
         // Anti-Cheat: aktives VPN wird dem Server per Header gemeldet
         val cm = getSystemService(android.net.ConnectivityManager::class.java)
         Api.vpnActive = {

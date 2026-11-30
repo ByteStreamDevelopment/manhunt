@@ -62,36 +62,16 @@ fun SettingsScreen(onBack: () -> Unit, openProfile: () -> Unit) {
     val keepOn by AppSettings.keepScreenOn.collectAsState()
     val gpsSaver by AppSettings.gpsSaver.collectAsState()
     val quality by AppSettings.photoQuality.collectAsState()
-    val autoUpdate by AppSettings.autoUpdateCheck.collectAsState()
-    val latest by Updater.latest.collectAsState()
-    var checking by remember { mutableStateOf(false) }
-    var updateMsg by remember { mutableStateOf<String?>(null) }
     var dialog by remember { mutableStateOf<String?>(null) } // "password" | "delete" | "logout"
 
     Scaffold(topBar = { TopAppBar(title = { Text("⚙️ Einstellungen") }, navigationIcon = { TextButton(onClick = onBack) { Text("‹ Zurück") } }) }) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            // ---------------- Updates ----------------
+            // ---------------- Version (Updates installiert Bytedroide) ----------------
             item {
-                Section("⬆️ Updates") {
+                Section("📦 Version") {
                     Text("Installiert: Version ${BuildConfig.VERSION_NAME}", fontWeight = FontWeight.Bold)
-                    latest?.let { Text("Neueste auf dem Server: ${it.version}", style = MaterialTheme.typography.bodySmall) }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = {
-                            scope.launch {
-                                checking = true; updateMsg = null
-                                val ok = Updater.check(force = true)
-                                checking = false
-                                updateMsg = when {
-                                    !ok -> "Keine Verbindung zum Update-Server."
-                                    Updater.available.value != null -> { Updater.dismissed.value = null; "Update gefunden – siehe Hinweis." }
-                                    else -> "Du hast die neueste Version. ✅"
-                                }
-                            }
-                        }, enabled = !checking) { Text(if (checking) "Suche …" else "Jetzt nach Updates suchen") }
-                        TextButton(onClick = { open(ctx, "https://git.nebendahl.eu/Mrcoolgamer-Inc/manhunt/releases") }) { Text("Alle Versionen") }
-                    }
-                    updateMsg?.let { Text(it) }
-                    Toggle("Beim Öffnen automatisch prüfen", autoUpdate) { AppSettings.set(AppSettings.autoUpdateCheck, "autoUpdateCheck", it) }
+                    Text("Updates bekommst du automatisch über Bytedroide.", style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = { open(ctx, "https://git.nebendahl.eu/Mrcoolgamer-Inc/manhunt/releases") }) { Text("Alle Versionen") }
                 }
             }
             // ---------------- Darstellung ----------------
@@ -155,9 +135,9 @@ fun SettingsScreen(onBack: () -> Unit, openProfile: () -> Unit) {
             // ---------------- Speicher und Info ----------------
             item {
                 Section("🧹 Speicher") {
-                    Text("Zwischengespeicherte Bilder, Sprachnachrichten und Update-Dateien löschen.", style = MaterialTheme.typography.bodySmall)
+                    Text("Zwischengespeicherte Bilder, Sprachnachrichten und Kartenkacheln löschen.", style = MaterialTheme.typography.bodySmall)
                     OutlinedButton(onClick = {
-                        val freed = listOf("photos", "voice", "updates", "osmdroid").sumOf { dirSize(File(ctx.cacheDir, it)).also { _ -> File(ctx.cacheDir, it).deleteRecursively() } }
+                        val freed = listOf("photos", "voice", "osmdroid").sumOf { dirSize(File(ctx.cacheDir, it)).also { _ -> File(ctx.cacheDir, it).deleteRecursively() } }
                         Toast.makeText(ctx, "%.1f MB freigegeben".format(freed / 1e6), Toast.LENGTH_SHORT).show()
                     }) { Text("Zwischenspeicher leeren") }
                 }

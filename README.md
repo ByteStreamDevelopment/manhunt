@@ -13,4 +13,4 @@ Pushes auf `claude/…`-Branches (Claude Code) werden automatisch nach `main` ü
 
 Jeder Push auf `main`, der App oder Server ändert, bekommt automatisch einen Versions-Tag (`v2.3.0`, `v2.3.1`, …).
 Forgejo baut daraus die APK und veröffentlicht sie unter https://git.nebendahl.eu/Mrcoolgamer-Inc/manhunt/releases –
-die App meldet beim Öffnen, wenn eine neue Version da ist. Einrichtung: siehe [`android/README.md`](android/README.md#automatische-updates-issue-5).
+installiert und aktualisiert wird die App über **Bytedroide** (die App selbst sucht nicht mehr nach Updates). Einrichtung: siehe [`android/README.md`](android/README.md#automatische-updates-issue-5).

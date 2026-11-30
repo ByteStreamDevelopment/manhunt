@@ -20,8 +20,6 @@ object AppSettings {
     val gpsSaver = MutableStateFlow(true)
     /** standard (bis 2000 px) | saver (1280 px, stärker komprimiert – spart mobile Daten) */
     val photoQuality = MutableStateFlow("standard")
-    /** Beim Öffnen automatisch nach Updates suchen */
-    val autoUpdateCheck = MutableStateFlow(true)
 
     fun init(ctx: Context) {
         if (prefs != null) return
@@ -32,7 +30,7 @@ object AppSettings {
         keepScreenOn.value = p.getBoolean("keepScreenOn", false)
         gpsSaver.value = p.getBoolean("gpsSaver", true)
         photoQuality.value = p.getString("photoQuality", "standard") ?: "standard"
-        autoUpdateCheck.value = p.getBoolean("autoUpdateCheck", true)
+        p.edit().remove("autoUpdateCheck").apply() // Update-Prüfung gibt es nicht mehr (übernimmt Bytedroide)
     }
 
     fun set(flow: MutableStateFlow<String>, key: String, value: String) { flow.value = value; prefs?.edit()?.putString(key, value)?.apply() }
